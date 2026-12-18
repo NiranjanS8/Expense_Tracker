@@ -60,6 +60,21 @@ Answers are read-only by default. Confirmed writes are opt-in and gated: the
 assistant can only propose an expense or budget, and a separate, single-use owner
 approval executes it. See [Confirmed writes](#confirmed-writes).
 
+## Spending investigations
+
+Ask "Why did my spending change in November 2026?" The assistant can select
+`investigate_spending_change`, which compares category aggregates with the previous
+month and retrieves three largest expenses from each period for the two most
+changed categories. This is a bounded read-only workflow (at most six API reads,
+plus bounded client retries), using the caller's token throughout.
+
+Current months compare matching day counts capped to the shorter month, using
+UTC dates. Completed months compare full calendar months. Returned evidence
+includes exact ranges, decimal totals and differences, and sample pagination.
+Samples do not establish motives or recurring status. Deploy the backend's
+date-range support for `GET /dashboard/categories` before using this tool.
+Model selection and narrative quality still require live-provider evaluation.
+
 ## Drafts
 
 A request to *record* something — "add a 12.50 coffee expense yesterday", "set my

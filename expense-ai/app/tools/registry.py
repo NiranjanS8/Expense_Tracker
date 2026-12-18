@@ -37,6 +37,7 @@ from app.tools.expenses import (
 )
 from app.tools.goals import GoalProgressArguments, get_goal_progress
 from app.tools.insights import ExistingInsightsArguments, get_existing_insights
+from app.tools.investigation import InvestigationArguments, investigate_spending_change
 from app.tools.recurring import RecurringExpenseArguments, get_recurring_expenses
 
 logger = logging.getLogger(__name__)
@@ -139,6 +140,13 @@ def build_tool_registry() -> ToolRegistry:
     """The single place where a capability becomes reachable by the model."""
     return ToolRegistry(
         (
+            ToolDefinition(
+                name="investigate_spending_change",
+                description="Investigate monthly spending changes versus the previous month. "
+                "Compare categories and inspect transactions from both periods for the two largest changes.",
+                arguments_model=InvestigationArguments,
+                handler=investigate_spending_change,
+            ),
             ToolDefinition(
                 name="get_spending_summary",
                 description=(

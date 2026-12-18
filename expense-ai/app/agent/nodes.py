@@ -12,7 +12,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 from langgraph.config import get_stream_writer
@@ -133,7 +133,9 @@ class AgentNodes:
         )
         history = [_to_chat_message(record.role, record.content) for record in records]
         working = [
-            ChatMessage(role=Role.SYSTEM, content=SYSTEM_PROMPT),
+            ChatMessage(
+                role=Role.SYSTEM, content=SYSTEM_PROMPT + f"\nCurrent UTC date: {datetime.now(UTC).date()}."
+            ),
             *history,
             ChatMessage(role=Role.USER, content=state["user_message"]),
         ]

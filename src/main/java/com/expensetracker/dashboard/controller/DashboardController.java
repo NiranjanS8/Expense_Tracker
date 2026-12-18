@@ -1,6 +1,7 @@
 package com.expensetracker.dashboard.controller;
 
 import com.expensetracker.dashboard.dto.CategorySpendingResponse;
+import com.expensetracker.common.exception.BadRequestException;
 import com.expensetracker.dashboard.dto.ChartDataResponse;
 import com.expensetracker.dashboard.dto.DashboardSummaryResponse;
 import com.expensetracker.dashboard.dto.MonthlyTrendPointResponse;
@@ -9,6 +10,8 @@ import com.expensetracker.user.entity.User;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.YearMonth;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -40,8 +43,19 @@ public class DashboardController {
     @GetMapping("/categories")
     public List<CategorySpendingResponse> getCategoryInsights(
             @AuthenticationPrincipal User user,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
+        if (startDate != null || endDate != null) {
+            if (month != null || startDate == null || endDate == null) {
+                throw new BadRequestException("Supply either month or both startDate and endDate");
+            }
+            if (startDate.isAfter(endDate) || ChronoUnit.DAYS.between(startDate, endDate) > 731) {
+                throw new BadRequestException("Date range must be ordered and at most 731 days apart");
+            }
+            return dashboardService.getCategoryInsights(user, startDate, endDate);
+        }
         return dashboardService.getCategoryInsights(user, resolveMonth(month));
     }
 

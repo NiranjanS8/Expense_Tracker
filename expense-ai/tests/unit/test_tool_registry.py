@@ -12,6 +12,7 @@ from app.tools.expenses import SpendingSummary
 from tests.conftest import StubbedUpstream
 
 EXPECTED_TOOL_NAMES = (
+    "investigate_spending_change",
     "get_spending_summary",
     "search_expenses",
     "get_category_breakdown",

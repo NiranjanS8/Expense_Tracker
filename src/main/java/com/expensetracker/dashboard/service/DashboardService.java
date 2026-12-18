@@ -45,10 +45,15 @@ public class DashboardService {
 
     @Transactional(readOnly = true)
     public List<CategorySpendingResponse> getCategoryInsights(User user, YearMonth month) {
+        return getCategoryInsights(user, month.atDay(1), month.atEndOfMonth());
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategorySpendingResponse> getCategoryInsights(User user, LocalDate startDate, LocalDate endDate) {
         return expenseRepository.findCategorySpendingByUserIdAndExpenseDateBetween(
                 user.getId(),
-                month.atDay(1),
-                month.atEndOfMonth()
+                startDate,
+                endDate
         );
     }
 

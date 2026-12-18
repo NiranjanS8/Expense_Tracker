@@ -12,6 +12,7 @@ import httpx
 from tests.conftest import Harness
 
 TOOL_NAMES: tuple[str, ...] = (
+    "investigate_spending_change",
     "get_spending_summary",
     "search_expenses",
     "get_category_breakdown",
@@ -78,7 +79,7 @@ VERIFIED_RESPONSES: dict[str, object] = {
 }
 
 
-async def test_every_tool_reads_exactly_one_verified_endpoint(harness: Harness) -> None:
+async def test_every_tool_reads_only_verified_endpoints(harness: Harness) -> None:
     def responder(request: httpx.Request) -> httpx.Response:
         assert request.url.path in VERIFIED_RESPONSES, f"unverified endpoint: {request.url.path}"
         return httpx.Response(200, json=VERIFIED_RESPONSES[request.url.path])
@@ -89,9 +90,10 @@ async def test_every_tool_reads_exactly_one_verified_endpoint(harness: Harness) 
         registry = harness.app.state.tool_registry
         client = harness.app.state.expense_tracker_client
         for name in TOOL_NAMES:
-            await registry.execute(name, client=client, context=harness.tool_context())
+            arguments = {"month": "2025-02"} if name == "investigate_spending_change" else {}
+            await registry.execute(name, client=client, context=harness.tool_context(), arguments=arguments)
 
-    assert sorted(harness.paths()) == sorted(VERIFIED_RESPONSES)
+    assert sorted(harness.paths()) == sorted([*VERIFIED_RESPONSES, *(["/api/dashboard/categories"] * 2)])
     assert {request.method for request in harness.requests} == {"GET"}
 
 
