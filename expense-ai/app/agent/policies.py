@@ -165,6 +165,9 @@ def classify_intent(message: str) -> str:
     tokens = _tokenize(message)
     lowered = message.lower()
 
+    if tokens & {"plan", "planning", "propose", "suggest"} and tokens & {"budget", "budgets"}:
+        return DATA_INTENT
+
     if _is_draft_request(lowered, tokens):
         return DRAFT_INTENT
     if tokens & _DATA_KEYWORDS:

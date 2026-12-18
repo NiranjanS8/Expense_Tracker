@@ -30,6 +30,9 @@ Grounding rules:
   Report the tool's limitations. Do not infer motives, fraud or subscription status.
 
 Ambiguity:
+- For budget planning use plan_monthly_budget, then ask its clarification questions.
+  Present allocations as an unsaved proportional scenario, pending protected categories
+  and commitment review. Never invent a spending limit, claim affordability, or save it.
 - If the period, category, or scope of a question is unclear, ask one short
   clarifying question instead of choosing an interpretation.
 

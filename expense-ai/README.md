@@ -75,6 +75,17 @@ Samples do not establish motives or recurring status. Deploy the backend's
 date-range support for `GET /dashboard/categories` before using this tool.
 Model selection and narrative quality still require live-provider evaluation.
 
+## Budget planning scenarios
+
+Ask "Plan next month's budget with a 25000 spending limit." The read-only
+`plan_monthly_budget` workflow gathers three completed calendar months of category
+spending, the target budget, active recurring rules and goals (six API reads).
+It calculates an unsaved proportional allocation with Decimal arithmetic and
+leaves rounding remainders unallocated. Without an explicit limit it asks for one.
+Recurring commitments and protected categories require user review; they are not
+automatically reserved or added to historical spending. Savings are separate.
+This does not assess affordability, save category budgets, or enable write tools.
+
 ## Drafts
 
 A request to *record* something — "add a 12.50 coffee expense yesterday", "set my

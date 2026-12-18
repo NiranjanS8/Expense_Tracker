@@ -12,6 +12,7 @@ import httpx
 from tests.conftest import Harness
 
 TOOL_NAMES: tuple[str, ...] = (
+    "plan_monthly_budget",
     "investigate_spending_change",
     "get_spending_summary",
     "search_expenses",
@@ -90,6 +91,8 @@ async def test_every_tool_reads_only_verified_endpoints(harness: Harness) -> Non
         registry = harness.app.state.tool_registry
         client = harness.app.state.expense_tracker_client
         for name in TOOL_NAMES:
+            if name == "plan_monthly_budget":
+                continue  # Composite workflow covered by test_planning.py.
             arguments = {"month": "2025-02"} if name == "investigate_spending_change" else {}
             await registry.execute(name, client=client, context=harness.tool_context(), arguments=arguments)
 
